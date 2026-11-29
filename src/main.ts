@@ -1,7 +1,7 @@
 import { Notice, Plugin, normalizePath, type TFile } from 'obsidian';
 import type { SponsorsManager } from './license/index';
 import { WHAT_PRO_TITLE, createGitHubSponsors } from './license/github-obsidian';
-import { arrowEnds, relationNames, toSvg, type SvgModel } from './graph';
+import { arrowEnds, relationNames, toMermaid, toSvg, type SvgModel } from './graph';
 import { bounds } from './layout';
 import { SPONSORS, bindPro, bindWhatPro, isPro, resetPro } from './pro';
 import { DEFAULT_SETTINGS, BasesLinkGraphSettingTab, normalizeSettings, type BasesLinkGraphSettings } from './settings';
@@ -68,6 +68,7 @@ export default class BasesLinkGraphPlugin extends Plugin {
 		});
 		this.addViewCommand('export-png', 'Export the graph as a PNG image', (v) => void this.exportView(v, 'png'));
 		this.addViewCommand('export-svg', 'Export the graph as an SVG image', (v) => void this.exportView(v, 'svg'));
+		this.addViewCommand('copy-mermaid', 'Copy graph as Mermaid diagram', (v) => void this.copyMermaid(v));
 		this.addViewCommand('save-layout', 'Save the layout of the graph', (v) => void this.saveLayout(v));
 		// Opens only on this command, the settings button or the link in the Pro notice. Never at startup.
 		this.addCommand({ id: 'what-pro-adds', name: WHAT_PRO_TITLE, callback: () => this.openWhatPro() });
@@ -223,6 +224,29 @@ export default class BasesLinkGraphPlugin extends Plugin {
 			console.error('Bases Link Graph: export failed', e);
 			new Notice(`Could not export the graph: ${e instanceof Error ? e.message : String(e)}`);
 			return null;
+		}
+	}
+
+	/** Pro: serializes the active graph into a Mermaid flowchart block and copies it to the clipboard. */
+	async copyMermaid(view: GraphView): Promise<boolean> {
+		if (!isPro()) {
+			GraphView.needsPro('Mermaid export');
+			return false;
+		}
+		if (!view.graph) return false;
+		const mermaid = toMermaid(view.graph);
+		if (!mermaid) {
+			new Notice('This graph has no notes to copy.');
+			return false;
+		}
+		try {
+			await navigator.clipboard.writeText(mermaid);
+			new Notice(`Copied the graph of ${view.graph.nodes.filter((n) => !n.sub).length} notes as a Mermaid diagram.`);
+			return true;
+		} catch (e) {
+			console.error('Bases Link Graph: Mermaid copy failed', e);
+			new Notice(`Could not copy the Mermaid diagram: ${e instanceof Error ? e.message : String(e)}`);
+			return false;
 		}
 	}
 }

@@ -4,7 +4,7 @@ import { pluginId, reloadPlugin } from './load';
 // "What Pro adds" in the real app: it never opens by itself, the command opens it, each Try it draws a demo, a free user
 // sees the price, "Sponsor $15 once" and "Sign in with GitHub", a Pro user sees "Pro is active" and no buy button, and
 // the Pro notice has a link that opens it. Pro is a stubbed GitHub reply; no request leaves the app.
-const FEATURES = 8;
+const FEATURES = 9;
 const MODAL = '.modal.pf-whatpro';
 
 interface WhatProState {

@@ -855,3 +855,41 @@ export function toSvg(m: SvgModel): string {
 	out.push('</svg>');
 	return out.join('\n') + '\n';
 }
+
+function mermaidLabel(text: string): string {
+	return text.replace(/"/g, '#quot;').replace(/\r?\n/g, ' ').trim();
+}
+
+function mermaidEdgeLabel(text: string): string {
+	return text.replace(/"/g, '#quot;').replace(/\|/g, '/').replace(/\r?\n/g, ' ').trim();
+}
+
+/** Pro: serializes a graph into a fenced Mermaid flowchart block. Returns empty string for an empty graph. */
+export function toMermaid(graph: Graph, opts: { direction?: 'LR' | 'TD'; arrows?: boolean } = {}): string {
+	if (graph.nodes.length === 0) return '';
+	const dir = opts.direction ?? 'LR';
+	const arrows = opts.arrows ?? true;
+	const lines: string[] = ['```mermaid', `flowchart ${dir}`];
+	graph.nodes.forEach((n, i) => {
+		const label = mermaidLabel(n.label || n.id);
+		lines.push(n.sub ? `  n${i}(["${label}"])` : `  n${i}["${label}"]`);
+	});
+	for (const e of graph.edges) {
+		if (e.source < 0 || e.source >= graph.nodes.length || e.target < 0 || e.target >= graph.nodes.length) continue;
+		if (e.kind === 'shared') {
+			const label = e.prop ? mermaidEdgeLabel(e.prop) : '';
+			lines.push(label ? `  n${e.source} -. "${label}" .- n${e.target}` : `  n${e.source} -.- n${e.target}`);
+			continue;
+		}
+		if (e.kind === 'part') {
+			lines.push(`  n${e.source} --- n${e.target}`);
+			continue;
+		}
+		const rels = relationNames(e);
+		const label = rels.length > 0 ? mermaidEdgeLabel(rels.join(', ')) : '';
+		const connector = !arrows ? '---' : e.mutual ? '<-->' : '-->';
+		lines.push(label ? `  n${e.source} ${connector}|"${label}"| n${e.target}` : `  n${e.source} ${connector} n${e.target}`);
+	}
+	lines.push('```');
+	return `${lines.join('\n')}\n`;
+}

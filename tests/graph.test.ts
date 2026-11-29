@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildGraph, displayValue, toSvg, valueKey, withinDepth, xmlEscape } from '../src/graph';
+import { buildGraph, displayValue, toMermaid, toSvg, valueKey, withinDepth, xmlEscape } from '../src/graph';
 import { mix, parseRgb } from '../src/theme';
 import { toPlain, toPropertyId } from '../src/view';
 import { GROWTH_LIMIT, growth } from './growth';
@@ -112,6 +112,39 @@ describe('svg export', () => {
 		expect(svg.startsWith('<svg')).toBe(true);
 		expect(svg.trim().endsWith('</svg>')).toBe(true);
 		expect(xmlEscape(`"'`)).toBe('&quot;&apos;');
+	});
+});
+
+describe('mermaid export', () => {
+	it('returns an empty string for an empty graph', () => {
+		expect(toMermaid(buildGraph([]))).toBe('');
+	});
+
+	it('serializes directed, mutual, shared, and heading edges with escaped labels', () => {
+		const g = buildGraph(
+			[
+				{ id: 'a.md', label: 'Note "A"', links: { 'b.md': 1 }, relations: { 'b.md': ['ref|1'] }, props: { team: 'Core' } },
+				{ id: 'b.md', label: 'Note B', links: { 'a.md': 1, 'c.md': 1 }, props: { team: 'Core' } },
+				{ id: 'c.md', label: 'Note C', links: {}, headings: [{ heading: 'Intro', level: 1, line: 0 }], refs: [] },
+			],
+			{ sharedProps: ['team'], headings: 'all' },
+		);
+		expect(toMermaid(g)).toBe(
+			[
+				'```mermaid',
+				'flowchart LR',
+				'  n0["Note #quot;A#quot;"]',
+				'  n1["Note B"]',
+				'  n2["Note C"]',
+				'  n3(["Intro"])',
+				'  n2 --- n3',
+				'  n0 <-->|"body, ref/1"| n1',
+				'  n1 -->|"body"| n2',
+				'  n0 -. "team" .- n1',
+				'```',
+				'',
+			].join('\n'),
+		);
 	});
 });
 

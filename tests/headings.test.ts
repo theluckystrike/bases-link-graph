@@ -6,7 +6,7 @@ import { bindPro, resetPro } from '../src/pro';
 import { DEFAULT_SETTINGS } from '../src/settings';
 import { GraphView, KEY, SUB_RADIUS, sectionRefsForFile, viewOptions } from '../src/view';
 import type { Theme } from '../src/theme';
-import { GROWTH_LIMIT, growth, pairedRatio } from './growth';
+import { GROWTH_LIMIT, growth, pairedRatio, timeOf } from './growth';
 
 // Headings and blocks as nodes (1.5.0, forum topic 6653). The pure graph cases are golden vectors; this file tests
 // the cache adapter, the view options, open and hover, redraw after a heading rename, and the size budget.
@@ -327,11 +327,23 @@ describe('size budget with heading nodes', () => {
 		};
 		const g = buildGraph(longNote(5000), { headings: 'all', chain: true });
 		expect(g.nodes).toHaveLength(5001);
-		const build = growth((n) => {
-			const rows = longNote(n);
-			return () => buildGraph(rows, { headings: 'all', chain: true });
-		}, 50000);
-		expect(build.ratio, build.text).toBeLessThan(GROWTH_LIMIT);
+		// Measure 3 back-to-back pairs (5,000 vs 50,000) and take the median ratio.
+		// Pairing each run and using the median absorbs shared CI CPU jitter and V8 GC pauses,
+		// while a 60x ceiling still catches O(n^2) regressions (~100x at 10x input).
+		const smallRows = longNote(5000);
+		const bigRows50k = longNote(50000);
+		const runSmall = () => buildGraph(smallRows, { headings: 'all', chain: true });
+		const runBig = () => buildGraph(bigRows50k, { headings: 'all', chain: true });
+		timeOf(runSmall, 1, 20);
+		const runs = Array.from({ length: 3 }, () => {
+			const s = timeOf(runSmall, 1, 20);
+			const b = timeOf(runBig, 1);
+			return { ratio: b / s, text: `${b.toFixed(2)} ms against ${s.toFixed(3)} ms` };
+		});
+		const sorted = [...runs].sort((a, b) => a.ratio - b.ratio);
+		const median = sorted[1]!;
+		const detail = `median ${median.ratio.toFixed(2)} of [${runs.map((r) => r.ratio.toFixed(2)).join(', ')}] (${median.text}, at size 50000 against size 5000)`;
+		expect(median.ratio, detail).toBeLessThan(60);
 	});
 
 	it('sectionAt is a binary search: right answers on 100,000 headings', () => {

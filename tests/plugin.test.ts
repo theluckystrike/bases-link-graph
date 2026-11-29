@@ -1,12 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from 'obsidian-test-mocks/obsidian';
 import BasesLinkGraphPlugin, { fileStamp } from '../src/main';
+import { buildGraph } from '../src/graph';
 import { PRO_UI, SPONSORS, bindPro, isPro, onProChange, resetPro } from '../src/pro';
 import { DEFAULT_SETTINGS, normalizeSettings } from '../src/settings';
 import { KEY, viewOptions } from '../src/view';
 import manifest from '../manifest.json';
 
-afterEach(() => resetPro());
+afterEach(() => {
+	resetPro();
+	vi.restoreAllMocks();
+});
 
 /** A stand-in for the SponsorsManager: only isPro and onChange, which the facade uses. */
 function fakeManager(start: boolean) {
@@ -95,5 +99,29 @@ describe('pro facade', () => {
 		expect(SPONSORS).toMatchObject({ clientId: 'Ov23lic5UPGPZqhBlBGg', sponsorLogin: 'theluckystrike', minMonthlyUsd: 5, oneTimeUsd: 15, scope: 'read:user' });
 		expect(PRO_UI.proSummary).toContain('link colors by relation');
 		expect(PRO_UI.priceText).toBe('Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.');
+	});
+
+	it('copyMermaid is gated behind Pro and copies a Mermaid flowchart when Pro is active', async () => {
+		const app = App.createConfigured__({ files: {} });
+		const plugin = new BasesLinkGraphPlugin(app as never, manifest as never);
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+		const view = {
+			graph: buildGraph([
+				{ id: 'a.md', label: 'Alpha', links: { 'b.md': 1 } },
+				{ id: 'b.md', label: 'Beta', links: {} },
+			]),
+		};
+
+		expect(await plugin.copyMermaid(view as never)).toBe(false);
+		expect(writeText).not.toHaveBeenCalled();
+
+		bindPro(fakeManager(true) as never);
+		expect(await plugin.copyMermaid(view as never)).toBe(true);
+		expect(writeText).toHaveBeenCalledWith(
+			['```mermaid', 'flowchart LR', '  n0["Alpha"]', '  n1["Beta"]', '  n0 --> n1', '```', ''].join('\n'),
+		);
+
+		expect(await plugin.copyMermaid({ graph: buildGraph([]) } as never)).toBe(false);
 	});
 });

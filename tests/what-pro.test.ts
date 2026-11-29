@@ -24,8 +24,8 @@ const demo = (id: string): HTMLElement => {
 };
 
 describe('What Pro adds: feature list', () => {
-	it('lists the 8 Pro features of the plugin, one line each', () => {
-		expect(PRO_FEATURES.map((f) => f.id)).toEqual(['size', 'color', 'link-colors', 'headings', 'shared', 'depth', 'export', 'layout']);
+	it('lists the 9 Pro features of the plugin, one line each', () => {
+		expect(PRO_FEATURES.map((f) => f.id)).toEqual(['size', 'color', 'link-colors', 'headings', 'shared', 'depth', 'export', 'layout', 'mermaid']);
 		for (const f of PRO_FEATURES) expect(f.line).toMatch(/^[A-Z].{20,160}\.$/);
 		expect(whatProFeatures().map((f) => f.line)).toEqual(PRO_FEATURES.map((f) => f.line));
 	});
@@ -144,6 +144,13 @@ describe('What Pro adds: demos on sample rows', () => {
 			  Reading list.md: [96, -120]",
 			]
 		`);
+	});
+	it('mermaid: a valid Mermaid flowchart block for the sample graph', () => {
+		const text = codes(demo('mermaid'))[0] ?? '';
+		expect(text.startsWith('```mermaid\nflowchart LR\n')).toBe(true);
+		expect(text).toContain('n0["Dune"]');
+		expect(text).toContain('-->|"author"|');
+		expect(text.endsWith('```')).toBe(true);
 	});
 	it('the demos do not change the sample rows', () => {
 		const before = JSON.stringify(SAMPLE_ROWS);

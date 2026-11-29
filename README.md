@@ -6,7 +6,7 @@ Bases Link Graph draws the notes that a base selects as a graph. Each note is a 
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-link-graph/HEAD/docs/bases-link-graph.gif" alt="A base of 30 team notes drawn as a graph, then colored by type, joined by team and narrowed to the notes near one project" width="720">
 
-Pro costs $15 one time or $5 a month: [Sponsor](https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=bases-link-graph) or [$15 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=bases-link-graph).
+Pro costs $15 one time or $5 a month: [Sponsor](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=bases-link-graph) or [$15 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=bases-link-graph).
 
 ## Quick start
 
@@ -54,7 +54,7 @@ Set "Headings and blocks" to "Linked headings and blocks". A link such as `[[Boo
 
 ### Click to open, hover to preview
 
-Click a node to open its note. Ctrl-click (Cmd-click on macOS) opens a new tab. Hover over a node to light up its links. Hold Ctrl or Cmd to preview the note. Scroll to zoom, drag to pan or move a node, and double-click the background to fit the graph.
+Click a node to open its note, or Ctrl/Cmd-click for a new tab. Hover to highlight links; hold Ctrl or Cmd to preview. Scroll to zoom, drag to pan or move nodes, and double-click to fit.
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-link-graph/HEAD/docs/hover.png" alt="The Atlas note hovered: its six links are highlighted and a card shows its name" width="720">
 
@@ -99,7 +99,7 @@ Use the buttons above the graph or the commands. Exports show the whole graph wi
 1. Open "Settings → Community plugins", select "Browse" and search for "Bases Link Graph".
 2. Select "Install" and "Enable". The core plugin "Bases" must be on.
 
-For manual installation, copy the release files into `<vault>/.obsidian/plugins/bases-link-graph/` and enable the plugin. You need Obsidian 1.13.4 or later.
+For manual installation, copy the release files into `<vault>/.obsidian/plugins/bases-link-graph/` and enable it. Requires Obsidian 1.13.4 or later.
 
 ## Usage
 
@@ -126,12 +126,13 @@ More Pro tools:
 - Local depth shows only the notes up to 1 to 5 links away from one note.
 - Export the graph to a PNG or an SVG file.
 - Save the positions of the nodes in the base file.
+- Copy the graph as a Mermaid flowchart diagram to the clipboard.
 
 Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.
 
 The free version has no note limit. To get Pro:
 
-1. Sponsor through [GitHub Sponsors](https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=bases-link-graph). A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
+1. Sponsor through [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=bases-link-graph). A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
 2. In Obsidian, open the settings of Bases Link Graph and select "Sign in with GitHub".
 3. Paste the copied code at github.com/login/device and approve.
 
@@ -182,7 +183,7 @@ The core features are free. Pro features need a GitHub Sponsors sponsorship of t
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 
-GitHub handles the payment. Sponsor at https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=bases-link-graph. You need no account for the free features. Pro needs the GitHub account that sponsors.
+GitHub handles the payment. Sponsor at https://notemods.com/pro/go?p=bases-link-graph&s=readme. You need no account for the free features. Pro needs the GitHub account that sponsors.
 
 Until you select "Sign in with GitHub" in the settings, Bases Link Graph makes no network requests. Sign in uses the GitHub device flow. Bases Link Graph sends its public client ID and the scope `read:user` to `https://github.com/login/device/code` and shows you a code. While you enter the code at https://github.com/login/device, it asks `https://github.com/login/oauth/access_token` every few seconds to check the sign-in status. The scope permits profile reads only. GitHub needs this access to show the sponsorship tier. It grants no repository scope and no write access.
 

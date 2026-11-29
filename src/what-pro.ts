@@ -4,7 +4,7 @@
 import type { App } from 'obsidian';
 import type { SponsorsManager } from './license/index';
 import { demoText, showWhatProAdds, type WhatProDemoFeature, type WhatProModal } from './license/github-obsidian';
-import { buildGraph, colorScale, relationColors, relationNames, sizeScale, toSvg, type Graph, type GraphOptions, type NodeInput, type PropValue, type SvgModel } from './graph';
+import { buildGraph, colorScale, relationColors, relationNames, sizeScale, toMermaid, toSvg, type Graph, type GraphOptions, type NodeInput, type PropValue, type SvgModel } from './graph';
 import { PRO_FEATURES } from './pro-features';
 import { PRO_UI, SPONSORS } from './pro';
 import { readTheme, type Theme } from './theme';
@@ -147,6 +147,10 @@ const DEMOS: Record<string, (el: HTMLElement) => void> = {
 		el.lastElementChild?.remove();
 		const lines = g.nodes.map((n, i) => `  ${n.id}: [${m.nodes[i]?.x ?? 0}, ${m.nodes[i]?.y ?? 0}]`);
 		demoText(el, 'Save layout writes the node positions into the view of the base file:', `${KEY.layout}:\n${lines.join('\n')}`);
+	},
+	mermaid: (el) => {
+		const g = buildGraph([...SAMPLE_ROWS]);
+		demoText(el, 'The Mermaid flowchart copied for the sample graph:', toMermaid(g).trimEnd());
 	},
 };
 

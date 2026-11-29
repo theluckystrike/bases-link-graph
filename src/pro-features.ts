@@ -44,4 +44,9 @@ export const PRO_FEATURES: WhatProFeature[] = [
 		line: 'Save the positions of the nodes in the base file.',
 		gate: { file: 'src/main.ts', text: "GraphView.needsPro('Saved layouts')" },
 	},
+	{
+		id: 'mermaid',
+		line: 'Copy the graph as a Mermaid flowchart diagram to the clipboard.',
+		gate: { file: 'src/main.ts', text: "GraphView.needsPro('Mermaid export')" },
+	},
 ];

@@ -103,11 +103,10 @@ For manual installation, copy the release files into `<vault>/.obsidian/plugins/
 
 ## Usage
 
+
 1. Create a base, or open one. Set its filters to select the notes you want to see.
 2. Select the view menu in the base toolbar and add a view of the type "Link graph".
 3. Open the view options to set labels, links and headings.
-
-The base limit applies: when the base shows the first 100 results, the graph has 100 nodes.
 
 ## Pro
 
@@ -169,13 +168,16 @@ The settings tab also has "Animate the layout" (on), "Trackpad navigation" (off)
 
 The core graph shows the vault or one note. Bases Link Graph uses the filters of a base.
 
-### How fast is it?
+## NoteMods Pro
 
-A test draws 500 notes and 1,490 links and needs a layout warm-up under 400 ms and frames under 50 ms on average. We have not measured phones or tablets.
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
 
-### Does it change my notes?
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
 
-No. Saved layouts and view options go in the base file. Export creates a new file.
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
@@ -196,7 +198,3 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 Plugin page: [bases-link-graph](https://notemods.com/plugins/bases-link-graph/).
 
 Report bugs in the issues, with your Obsidian version and a sample base if you can.
-
-## Community
-
-Questions, bugs or plugin ideas? Talk to me and other Obsidian users in [Zovo Chat](https://t.me/+k2MM-BIc7SQ5OWM0) on Telegram. It has a topic for these plugins. You can also open an issue here.

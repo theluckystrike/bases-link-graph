@@ -2,8 +2,6 @@
 
 Bases Link Graph draws the notes that a base selects as a graph. Each note is a node, and each link between two of those notes is an edge.
 
-
-
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-link-graph/HEAD/docs/bases-link-graph.gif" alt="A base of 30 team notes drawn as a graph, then colored by type, joined by team and narrowed to the notes near one project" width="720">
 
 Pro costs $29 once or $9 a month: [Sponsor](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=bases-link-graph) or [$29 once offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&metadata_source=bases-link-graph).
@@ -103,7 +101,6 @@ For manual installation, copy the release files into `<vault>/.obsidian/plugins/
 
 ## Usage
 
-
 1. Create a base, or open one. Set its filters to select the notes you want to see.
 2. Select the view menu in the base toolbar and add a view of the type "Link graph".
 3. Open the view options to set labels, links and headings.
@@ -119,7 +116,7 @@ The command "What Pro adds" shows each with a demo.
 - Color links by relation: each relation gets its own color, with a Links legend.
 - Headings hang from their parent heading, and you can hide the headings below a level.
 
-More Pro tools:
+More Pro tools include the following.
 
 - Notes that share a property value get a dashed edge.
 - Local depth shows only the notes up to 1 to 5 links away from one note.
@@ -129,7 +126,7 @@ More Pro tools:
 
 Sponsor $29 once or $9 a month. When you have paid $29 in total, Pro stays on.
 
-The free version has no note limit. To get Pro:
+The free version has no note limit. Follow these steps to get Pro.
 
 1. Sponsor through [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=bases-link-graph). A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply.
 2. In Obsidian, open the settings of Bases Link Graph and select "Sign in with GitHub".
@@ -141,7 +138,7 @@ When Pro is off, the Pro options stay saved in the base file and the graph ignor
 
 After a minor or major update, this plugin opens one What's new tab in the background. The tab and settings card suggest other NoteMods plugins and Zovo Chat and link to notemods.com for feedback ([privacy](https://notemods.com/privacy/)). The tab sends no data. Turn the tab off in Settings.
 
-View options (base toolbar, saved in the base file):
+View options live in the base toolbar and save in the base file.
 
 | Option | What it does |
 | --- | --- |
@@ -178,6 +175,7 @@ One sponsorship activates Pro in this plugin and across every NoteMods plugin. A
 | NoteMods Pro | $29 once (next tier $49, then $79) | All Pro features in this plugin and every NoteMods plugin |
 
 Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
+
 ## Payment, account and network
 
 The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $9 a month or more, or $29 once. A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.

@@ -67,6 +67,7 @@ export function createLayout(n: number, edges: [number, number][], opts: LayoutO
 	// An edge to a satellite pulls on its note; edges inside one note (part lines) drop out.
 	const springs: [number, number][] = [];
 	for (const [s, t] of edges) {
+		if (s < 0 || s >= n || t < 0 || t >= n) continue;
 		const a = root(s);
 		const b = root(t);
 		if (a !== b) springs.push([a, b]);
@@ -96,12 +97,14 @@ export function createLayout(n: number, edges: [number, number][], opts: LayoutO
 	}
 	for (let k = 0; k < satList.length; k += 3) satList[k + 2] = children.get(parent[satList[k]!]!)!;
 	let known = 0;
+	const hasSaved = new Uint8Array(n);
 	// Phyllotaxis start (as d3-force): evenly spread, no randomness.
 	for (let i = 0; i < n; i++) {
 		const p = saved[i];
 		if (p && Number.isFinite(p[0]) && Number.isFinite(p[1])) {
 			x[i] = p[0];
 			y[i] = p[1];
+			hasSaved[i] = 1;
 			if (fixSaved) fixed[i] = 1;
 			known++;
 			continue;
@@ -114,13 +117,15 @@ export function createLayout(n: number, edges: [number, number][], opts: LayoutO
 	if (known > 0 && known < n) {
 		for (let k = 0; k < springs.length; k++) {
 			const [s, t] = springs[k]!;
-			const a = saved[s] ? t : saved[t] ? s : -1;
+			const a = hasSaved[s] ? t : hasSaved[t] ? s : -1;
 			const b = a === t ? s : t;
-			if (a < 0 || saved[a]) continue;
+			if (a < 0 || hasSaved[a]) continue;
 			x[a] = x[b]! + 20 * Math.cos(a * GOLDEN);
 			y[a] = y[b]! + 20 * Math.sin(a * GOLDEN);
 		}
 	}
+	const mergedOpts: Required<LayoutOptions> = { ...DEFAULTS, ...opts };
+	if (!Number.isFinite(mergedOpts.linkDistance) || mergedOpts.linkDistance <= 0) mergedOpts.linkDistance = DEFAULTS.linkDistance;
 	const state: LayoutState = {
 		n,
 		x,
@@ -137,7 +142,7 @@ export function createLayout(n: number, edges: [number, number][], opts: LayoutO
 		alphaMin: 0.002,
 		alphaDecay: 1 - Math.pow(0.002, 1 / 300),
 		alphaTarget: 0,
-		opts: { ...DEFAULTS, ...opts },
+		opts: mergedOpts,
 		ticks: 0,
 	};
 	placeSatellites(state);
@@ -205,7 +210,7 @@ function repelExact(s: LayoutState, k: number): void {
 /** Repulsion with a cutoff of 3 link distances, through a uniform grid. Used for large graphs only. */
 function repelGrid(s: LayoutState, k: number): void {
 	const { x, y, vx, vy, bodies } = s;
-	const cell = s.opts.linkDistance * 3;
+	const cell = Math.max(1, s.opts.linkDistance * 3);
 	const grid = new Map<string, number[]>();
 	for (const i of bodies) {
 		const key = `${Math.floor(x[i]! / cell)},${Math.floor(y[i]! / cell)}`;
@@ -306,12 +311,15 @@ export function bounds(s: LayoutState): [number, number, number, number] {
 	let x1 = -Infinity;
 	let y1 = -Infinity;
 	for (let i = 0; i < s.n; i++) {
-		x0 = Math.min(x0, s.x[i]!);
-		y0 = Math.min(y0, s.y[i]!);
-		x1 = Math.max(x1, s.x[i]!);
-		y1 = Math.max(y1, s.y[i]!);
+		const xi = s.x[i]!;
+		const yi = s.y[i]!;
+		if (!Number.isFinite(xi) || !Number.isFinite(yi)) continue;
+		x0 = Math.min(x0, xi);
+		y0 = Math.min(y0, yi);
+		x1 = Math.max(x1, xi);
+		y1 = Math.max(y1, yi);
 	}
-	return [x0, y0, x1, y1];
+	return x0 <= x1 ? [x0, y0, x1, y1] : [0, 0, 0, 0];
 }
 
 /** Index of the node under (px, py) in layout space, within its radius plus `slop`; -1 when none. Last drawn wins. */

@@ -155,4 +155,23 @@ describe('hit test and bounds', () => {
 	it('bounds of an empty layout', () => {
 		expect(bounds(createLayout(0, []))).toEqual([0, 0, 0, 0]);
 	});
+
+	it('ignores out-of-bounds edges, non-finite saved positions, and non-positive linkDistance', () => {
+		const l = createLayout(
+			3,
+			[
+				[0, 1],
+				[-1, 2],
+				[0, 99],
+			],
+			{ linkDistance: 0 },
+			[[100, 100], [Number.NaN, 0], null],
+			true,
+		);
+		run(l, 100);
+		expect(Array.from(l.x).every(Number.isFinite)).toBe(true);
+		expect(Array.from(l.y).every(Number.isFinite)).toBe(true);
+		expect(l.opts.linkDistance).toBeGreaterThan(0);
+		expect(bounds(l).every(Number.isFinite)).toBe(true);
+	});
 });

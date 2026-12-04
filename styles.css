@@ -162,3 +162,36 @@
 	height: auto;
 	max-height: 320px;
 }
+
+/* Pro value card CRO styles */
+.pf-pro-value-card-features {
+	margin: var(--size-4-2) 0;
+	padding-inline-start: var(--size-4-5);
+	color: var(--text-normal);
+}
+
+.pf-pro-value-card-features li {
+	margin: var(--size-2-1) 0;
+}
+
+.pf-pro-value-card-cta-primary {
+	display: inline-block;
+	padding: var(--size-4-1) var(--size-4-3);
+	border-radius: var(--radius-s);
+	background-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+	font-weight: var(--font-semibold);
+	text-decoration: none;
+}
+
+.pf-pro-value-card-cta-primary:hover {
+	background-color: var(--interactive-accent-hover);
+	color: var(--text-on-accent);
+	text-decoration: none;
+}
+
+.pf-pro-value-card-activate {
+	margin: var(--size-4-2) 0 0;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}

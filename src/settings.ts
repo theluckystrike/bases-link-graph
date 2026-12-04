@@ -1,8 +1,14 @@
 import { PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItemsWithWhatPro } from './license/github-obsidian';
+import { proValueCardSettingItem, sponsorsSettingItemsWithWhatPro } from './license/github-obsidian';
 import { PRO_UI, isPro } from './pro';
 import type BasesLinkGraphPlugin from './main';
 import { helloSettingItems } from './hello/settings';
+
+export const PRO_VALUE_FEATURES = [
+	'Size and color nodes by property with a live legend and relation link colors',
+	'Nested heading chains, shared-value edges, and local depth filtering',
+	'Export graphs to PNG, SVG, or Mermaid and save custom layouts',
+];
 
 export interface BasesLinkGraphSettings {
 	/** Wait in ms after a note changes before open graphs redraw. */
@@ -48,6 +54,15 @@ export class BasesLinkGraphSettingTab extends PluginSettingTab {
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
 		return [
+			...(!isPro()
+				? [
+						proValueCardSettingItem({
+							pluginId: 'bases-link-graph',
+							surface: 'settings',
+							proFeatures: PRO_VALUE_FEATURES,
+						}),
+					]
+				: []),
 			...(this.plugin.pro ? sponsorsSettingItemsWithWhatPro(this.plugin.pro, PRO_UI, () => this.plugin.openWhatPro()) : []),
 			{
 				name: 'Animate the layout',

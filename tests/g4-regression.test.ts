@@ -78,3 +78,68 @@ describe('trackpad navigation', () => {
 		v.unload();
 	});
 });
+
+describe('graph accessibility and keyboard shortcuts', () => {
+	function makeView() {
+		const plugin = { settings: { ...DEFAULT_SETTINGS }, views: new Set<GraphView>() };
+		const v = new GraphView(new QueryController() as never, createDiv(), plugin as never);
+		v.load();
+		vi.spyOn(v, 'draw').mockImplementation(() => undefined);
+		return {
+			v,
+			canvas: v.containerEl.querySelector<HTMLCanvasElement>('canvas')!,
+			bar: v.containerEl.querySelector<HTMLElement>('.bases-link-graph-bar')!,
+			tip: v.containerEl.querySelector<HTMLElement>('.bases-link-graph-tip')!,
+		};
+	}
+
+	it('sets ARIA roles, labels, and keyboard focusability on graph elements', () => {
+		const { v, canvas, bar, tip } = makeView();
+		expect(bar.getAttribute('role')).toBe('toolbar');
+		expect(bar.getAttribute('aria-label')).toBe('Graph controls');
+		expect(canvas.getAttribute('role')).toBe('img');
+		expect(canvas.getAttribute('aria-label')).toBe('Bases link graph');
+		expect(canvas.getAttribute('tabindex')).toBe('0');
+		expect(tip.getAttribute('role')).toBe('tooltip');
+		v.unload();
+	});
+
+	it('presses 0 on the focused canvas to fit and redraw the graph', () => {
+		const { v, canvas } = makeView();
+		const fitSpy = vi.spyOn(v, 'fit').mockImplementation(() => undefined);
+		const evt = new KeyboardEvent('keydown', { key: '0', cancelable: true });
+		canvas.dispatchEvent(evt);
+		expect(evt.defaultPrevented).toBe(true);
+		expect(fitSpy).toHaveBeenCalledTimes(1);
+		v.unload();
+	});
+
+	it('presses Escape on the focused canvas to clear hover state and active focus', () => {
+		const { v, canvas } = makeView();
+		v.hover = 2;
+		v.opts = {
+			labels: 'auto',
+			showOrphans: true,
+			spacing: 60,
+			linkSource: 'all',
+			linkProperties: [],
+			arrows: false,
+			linkColors: false,
+			headings: 'off',
+			headingChain: false,
+			headingLevel: 6,
+			sizeBy: null,
+			colorBy: null,
+			shared: [],
+			depth: 1,
+			focus: 'notes/a.md',
+			saved: null,
+			proIgnored: false,
+		};
+		const focusSpy = vi.spyOn(v, 'setFocus').mockImplementation(() => undefined);
+		canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+		expect(v.hover).toBe(-1);
+		expect(focusSpy).toHaveBeenCalledWith(null);
+		v.unload();
+	});
+});

@@ -220,11 +220,11 @@ export class GraphView extends BasesView implements HoverParent {
 	) {
 		super(controller);
 		this.root = containerEl.createDiv({ cls: 'bases-link-graph' });
-		this.bar = this.root.createDiv({ cls: 'bases-link-graph-bar', text: 'Drawing the graph...' });
+		this.bar = this.root.createDiv({ cls: 'bases-link-graph-bar', text: 'Drawing the graph...', attr: { role: 'toolbar', 'aria-label': 'Graph controls' } });
 		// The canvas sits absolutely inside a flex box, so its pixel size never feeds back into the layout.
-		this.canvas = this.root.createDiv({ cls: 'bases-link-graph-stage' }).createEl('canvas', { cls: 'bases-link-graph-canvas' });
+		this.canvas = this.root.createDiv({ cls: 'bases-link-graph-stage' }).createEl('canvas', { cls: 'bases-link-graph-canvas', attr: { role: 'img', 'aria-label': 'Bases link graph', tabindex: '0' } });
 		this.legendEl = this.root.createDiv({ cls: 'bases-link-graph-legend' });
-		this.tip = this.root.createDiv({ cls: 'bases-link-graph-tip' });
+		this.tip = this.root.createDiv({ cls: 'bases-link-graph-tip', attr: { role: 'tooltip' } });
 	}
 
 	/**
@@ -602,6 +602,20 @@ export class GraphView extends BasesView implements HoverParent {
 		});
 		this.registerDomEvent(c, 'contextmenu', (evt) => this.onMenu(evt));
 		this.registerDomEvent(c, 'wheel', (evt) => this.onWheel(evt), { passive: false });
+		this.registerDomEvent(c, 'keydown', (evt) => this.onKeyDown(evt));
+	}
+
+	private onKeyDown(evt: KeyboardEvent): void {
+		if (evt.key === 'Escape') {
+			if (this.hover >= 0) this.setHover(-1, null);
+			if (this.opts?.focus) this.setFocus(null);
+			return;
+		}
+		if (evt.key === '0') {
+			evt.preventDefault();
+			this.fit();
+			this.draw();
+		}
 	}
 
 	private onDown(evt: PointerEvent): void {
@@ -865,11 +879,18 @@ export class GraphView extends BasesView implements HoverParent {
 		if (o.linkSource === 'frontmatter') parts.push(o.linkProperties.length > 0 ? `Properties: ${o.linkProperties.join(', ')}` : 'Property links only');
 		if (g.hidden.orphans > 0) parts.push(`${g.hidden.orphans} without links hidden`);
 		this.bar.createSpan({ cls: 'bases-link-graph-count', text: parts.join(' · ') });
+		this.canvas.setAttribute('aria-label', `Bases link graph, ${parts.join(', ')}`);
 		if (o.focus) {
 			const chip = this.bar.createSpan({ cls: 'bases-link-graph-focus', text: `Near ${o.focus.replace(/^.*\//, '').replace(/\.md$/, '')}, depth ${o.depth}` });
-			const x = chip.createSpan({ cls: 'bases-link-graph-clear', attr: { 'aria-label': 'Show all notes' } });
+			const x = chip.createSpan({ cls: 'bases-link-graph-clear', attr: { role: 'button', tabindex: '0', 'aria-label': 'Show all notes' } });
 			setIcon(x, 'x');
 			x.addEventListener('click', () => this.setFocus(null));
+			x.addEventListener('keydown', (evt) => {
+				if (evt.key === 'Enter' || evt.key === ' ') {
+					evt.preventDefault();
+					this.setFocus(null);
+				}
+			});
 		}
 		if (o.proIgnored) this.bar.createSpan({ cls: 'bases-link-graph-pro-note', text: 'Size, color, shared values, depth, link colors, heading nesting, heading levels and saved layouts are Pro features. They are off.' });
 		this.button('maximize', 'Fit to view', () => {
@@ -884,7 +905,7 @@ export class GraphView extends BasesView implements HoverParent {
 	}
 
 	private button(icon: string, label: string, fn: () => void): void {
-		const b = this.bar.createEl('button', { cls: 'bases-link-graph-button clickable-icon', attr: { 'aria-label': label } });
+		const b = this.bar.createEl('button', { cls: 'bases-link-graph-button clickable-icon', attr: { type: 'button', 'aria-label': label } });
 		setIcon(b, icon);
 		b.addEventListener('click', fn);
 	}

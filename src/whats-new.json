@@ -1,9 +1,10 @@
 {
 	"id": "bases-link-graph",
 	"name": "Bases Link Graph",
-	"version": "1.5.16",
+	"version": "1.5.17",
+	"date": "2026-12-06",
 	"changes": [
-		"Added keyboard shortcuts on the graph canvas (0 to fit, Escape to clear hover or focus) and accessible ARIA labels on the graph toolbar, canvas, and focus chip."
+		"Added keyboard zoom (+ and -) and arrow-key panning on the graph canvas, and clamped node hover tooltips inside the graph pane near edges."
 	],
 	"tip": "Click a heading node to open its note at that heading.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Link Graph is one of over 100 small plugins that I make. Thank you for using it with Bases. Bases is still new, and your setups teach me a lot.",

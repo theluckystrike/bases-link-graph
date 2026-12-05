@@ -4,7 +4,7 @@ import BasesLinkGraphPlugin, { fileStamp } from '../src/main';
 import { buildGraph } from '../src/graph';
 import { PRO_UI, SPONSORS, bindPro, isPro, onProChange, resetPro } from '../src/pro';
 import { DEFAULT_SETTINGS, normalizeSettings } from '../src/settings';
-import { KEY, viewOptions } from '../src/view';
+import { GraphView, KEY, viewOptions } from '../src/view';
 import manifest from '../manifest.json';
 
 afterEach(() => {
@@ -123,5 +123,48 @@ describe('pro facade', () => {
 		);
 
 		expect(await plugin.copyMermaid({ graph: buildGraph([]) } as never)).toBe(false);
+	});
+});
+
+describe('graph keyboard navigation and tooltip clamping', () => {
+	it('zooms with + and - and pans with arrow keys on the canvas', () => {
+		const draw = vi.fn();
+		const receiver = {
+			zoom: 1,
+			tx: 0,
+			ty: 0,
+			hover: -1,
+			opts: null,
+			canvas: { clientWidth: 400, clientHeight: 300 },
+			draw,
+			fit: vi.fn(),
+			setHover: vi.fn(),
+			setFocus: vi.fn(),
+		};
+		const onKeyDown = (GraphView.prototype as unknown as { onKeyDown: (e: KeyboardEvent) => void }).onKeyDown;
+		const zoomIn = new KeyboardEvent('keydown', { key: '+', cancelable: true });
+		onKeyDown.call(receiver, zoomIn);
+		expect(zoomIn.defaultPrevented).toBe(true);
+		expect(receiver.zoom).toBeCloseTo(1.2);
+		onKeyDown.call(receiver, new KeyboardEvent('keydown', { key: '-', cancelable: true }));
+		expect(receiver.zoom).toBeCloseTo(1);
+		onKeyDown.call(receiver, new KeyboardEvent('keydown', { key: 'ArrowRight', cancelable: true }));
+		onKeyDown.call(receiver, new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true }));
+		expect(receiver.tx).toBeCloseTo(-40);
+		expect(receiver.ty).toBeCloseTo(-40);
+		expect(draw).toHaveBeenCalledTimes(4);
+	});
+
+	it('clamps the hover tooltip inside the graph pane near edges', () => {
+		const tip = createDiv('bases-link-graph-tip');
+		Object.defineProperty(tip, 'offsetWidth', { value: 140 });
+		Object.defineProperty(tip, 'offsetHeight', { value: 80 });
+		const root = {
+			getBoundingClientRect: () => ({ left: 0, top: 0, width: 300, height: 200, right: 300, bottom: 200 }),
+		};
+		const placeTip = (GraphView.prototype as unknown as { placeTip: (e: MouseEvent) => void }).placeTip;
+		placeTip.call({ root, tip }, new MouseEvent('mousemove', { clientX: 280, clientY: 185 }));
+		expect(tip.style.left).toBe('126px');
+		expect(tip.style.top).toBe('91px');
 	});
 });

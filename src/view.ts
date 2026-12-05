@@ -615,6 +615,28 @@ export class GraphView extends BasesView implements HoverParent {
 			evt.preventDefault();
 			this.fit();
 			this.draw();
+			return;
+		}
+		if (evt.key === '+' || evt.key === '=' || evt.key === '-') {
+			evt.preventDefault();
+			const factor = evt.key === '-' ? 1 / 1.2 : 1.2;
+			const k = Math.max(0.05, Math.min(8, this.zoom * factor));
+			const cx = this.canvas.clientWidth / 2;
+			const cy = this.canvas.clientHeight / 2;
+			this.tx = cx - ((cx - this.tx) * k) / this.zoom;
+			this.ty = cy - ((cy - this.ty) * k) / this.zoom;
+			this.zoom = k;
+			this.draw();
+			return;
+		}
+		const step = 40;
+		if (evt.key === 'ArrowLeft' || evt.key === 'ArrowRight' || evt.key === 'ArrowUp' || evt.key === 'ArrowDown') {
+			evt.preventDefault();
+			if (evt.key === 'ArrowLeft') this.tx += step;
+			else if (evt.key === 'ArrowRight') this.tx -= step;
+			else if (evt.key === 'ArrowUp') this.ty += step;
+			else this.ty -= step;
+			this.draw();
 		}
 	}
 
@@ -831,7 +853,14 @@ export class GraphView extends BasesView implements HoverParent {
 
 	private placeTip(evt: MouseEvent): void {
 		const rect = this.root.getBoundingClientRect();
-		this.tip.setCssStyles({ left: `${evt.clientX - rect.left + 14}px`, top: `${evt.clientY - rect.top + 14}px` });
+		const pad = 8;
+		const tipW = this.tip.offsetWidth;
+		const tipH = this.tip.offsetHeight;
+		let left = evt.clientX - rect.left + 14;
+		let top = evt.clientY - rect.top + 14;
+		if (rect.width > 0 && left + tipW > rect.width - pad) left = Math.max(pad, evt.clientX - rect.left - tipW - 14);
+		if (rect.height > 0 && top + tipH > rect.height - pad) top = Math.max(pad, evt.clientY - rect.top - tipH - 14);
+		this.tip.setCssStyles({ left: `${Math.max(pad, left)}px`, top: `${Math.max(pad, top)}px` });
 	}
 
 	private onMenu(evt: MouseEvent): void {

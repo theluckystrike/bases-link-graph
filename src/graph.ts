@@ -893,3 +893,147 @@ export function toMermaid(graph: Graph, opts: { direction?: 'LR' | 'TD'; arrows?
 	lines.push('```');
 	return `${lines.join('\n')}\n`;
 }
+
+export interface GraphHub {
+	id: string;
+	label: string;
+	degree: number;
+}
+
+export interface GraphMetrics {
+	/** Total note nodes (excluding heading and block sub-nodes). */
+	noteCount: number;
+	/** Total heading and block sub-nodes. */
+	subNodeCount: number;
+	/** Total link edges (excluding part and shared edges). */
+	linkEdgeCount: number;
+	/** Total shared-property edges. */
+	sharedEdgeCount: number;
+	/** Number of connected components among note nodes. */
+	clusterCount: number;
+	/** Size of the largest connected component (0 when empty). */
+	largestClusterSize: number;
+	/** Note nodes with zero connections to other notes. */
+	orphanCount: number;
+	/** Average unique-neighbor degree across note nodes (rounded to 2 decimals). */
+	avgDegree: number;
+	/** Simple undirected graph density across note nodes (rounded to 4 decimals). */
+	density: number;
+	/** Most connected note nodes, sorted by degree descending then label ascending. */
+	topHubs: GraphHub[];
+}
+
+/** Computes structural metrics (clusters, orphans, density, and top hubs) for a built graph in O(V + E). */
+export function analyzeGraph(graph: Graph, hubLimit = 5): GraphMetrics {
+	const noteIndices: number[] = [];
+	const rowToNote = new Map<number, number>();
+	let subNodeCount = 0;
+
+	graph.nodes.forEach((n, i) => {
+		if (n.sub) {
+			subNodeCount++;
+		} else {
+			noteIndices.push(i);
+			rowToNote.set(n.row, i);
+		}
+	});
+
+	const adj = new Map<number, Set<number>>();
+	for (const i of noteIndices) adj.set(i, new Set());
+
+	let linkEdgeCount = 0;
+	let sharedEdgeCount = 0;
+	for (const e of graph.edges) {
+		if (e.kind === 'part') continue;
+		if (e.kind === 'shared') sharedEdgeCount++;
+		else linkEdgeCount++;
+
+		const srcNode = graph.nodes[e.source];
+		const dstNode = graph.nodes[e.target];
+		if (!srcNode || !dstNode) continue;
+		const u = rowToNote.get(srcNode.row);
+		const v = rowToNote.get(dstNode.row);
+		if (u === undefined || v === undefined || u === v) continue;
+		adj.get(u)?.add(v);
+		adj.get(v)?.add(u);
+	}
+
+	const noteCount = noteIndices.length;
+	let orphanCount = 0;
+	let totalDegree = 0;
+	const hubs: GraphHub[] = [];
+
+	for (const i of noteIndices) {
+		const deg = adj.get(i)?.size ?? 0;
+		totalDegree += deg;
+		if (deg === 0) orphanCount++;
+		else {
+			const n = graph.nodes[i]!;
+			hubs.push({ id: n.id, label: n.label, degree: deg });
+		}
+	}
+
+	const visited = new Set<number>();
+	let clusterCount = 0;
+	let largestClusterSize = 0;
+	for (const start of noteIndices) {
+		if (visited.has(start)) continue;
+		clusterCount++;
+		let size = 0;
+		const queue = [start];
+		visited.add(start);
+		for (let q = 0; q < queue.length; q++) {
+			const cur = queue[q]!;
+			size++;
+			for (const next of adj.get(cur) ?? []) {
+				if (!visited.has(next)) {
+					visited.add(next);
+					queue.push(next);
+				}
+			}
+		}
+		if (size > largestClusterSize) largestClusterSize = size;
+	}
+
+	hubs.sort((a, b) => b.degree - a.degree || byText(a.label, b.label) || byText(a.id, b.id));
+	const limit = Math.max(0, Math.floor(hubLimit));
+	const avgDegree = noteCount > 0 ? Math.round((totalDegree / noteCount) * 100) / 100 : 0;
+	const density = noteCount >= 2 ? Math.round((totalDegree / (noteCount * (noteCount - 1))) * 10_000) / 10_000 : 0;
+
+	return {
+		noteCount,
+		subNodeCount,
+		linkEdgeCount,
+		sharedEdgeCount,
+		clusterCount,
+		largestClusterSize,
+		orphanCount,
+		avgDegree,
+		density,
+		topHubs: hubs.slice(0, limit),
+	};
+}
+
+/** Formats graph metrics into a Markdown summary report. Returns empty string for an empty graph. */
+export function toGraphSummary(graph: Graph, title = 'Link graph', hubLimit = 5): string {
+	const m = analyzeGraph(graph, hubLimit);
+	if (m.noteCount === 0) return '';
+	const cleanTitle = title.replace(/[\r\n]+/g, ' ').trim() || 'Link graph';
+	const lines: string[] = [`## ${cleanTitle} summary`, ''];
+	lines.push(`- Notes: ${m.noteCount}`);
+	if (m.subNodeCount > 0) lines.push(`- Heading and block nodes: ${m.subNodeCount}`);
+	lines.push(`- Link edges: ${m.linkEdgeCount}`);
+	if (m.sharedEdgeCount > 0) lines.push(`- Shared-property edges: ${m.sharedEdgeCount}`);
+	lines.push(`- Clusters: ${m.clusterCount} (largest ${m.largestClusterSize})`);
+	lines.push(`- Orphans: ${m.orphanCount}`);
+	lines.push(`- Average degree: ${m.avgDegree.toFixed(2)}`);
+	lines.push(`- Density: ${m.density.toFixed(2)}`);
+	if (m.topHubs.length > 0) {
+		lines.push('', '### Top hubs', '');
+		for (const h of m.topHubs) {
+			const linkPath = h.id.replace(/\.md$/i, '');
+			lines.push(`- [[${linkPath}]] (${h.degree} ${h.degree === 1 ? 'connection' : 'connections'})`);
+		}
+	}
+	return `${lines.join('\n')}\n`;
+}

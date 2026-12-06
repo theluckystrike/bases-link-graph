@@ -68,6 +68,10 @@ After a link changes, the graph draws again and nodes keep their place. Embed a 
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-link-graph/HEAD/docs/embedded.png" alt="The graph embedded in a weekly review note" width="720">
 
+### Graph summary report
+
+Run the command "Copy graph summary as Markdown" while a graph view is open. The plugin computes note and edge counts, connected clusters, largest cluster size, orphan count, average degree, density, and the top connected hub notes as wikilinks, then copies the Markdown report to your clipboard.
+
 ### Size and color by a property (Pro)
 
 Set "Size by" and "Color by" in the view options. For "Color by", many numbers become five ranges, and past eight values the rest share one "Other" color.

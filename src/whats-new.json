@@ -1,12 +1,12 @@
 {
 	"id": "bases-link-graph",
 	"name": "Bases Link Graph",
-	"version": "1.5.18",
+	"version": "1.6.0",
 	"date": "2026-12-06",
 	"changes": [
-		"Added a direct $9/mo monthly Pro option alongside the $29 lifetime option in the settings Pro card with accessible labels."
+		"Added a Copy graph summary as Markdown command reporting clusters, orphans, average degree, density, and top hub notes."
 	],
-	"tip": "Click a heading node to open its note at that heading.",
+	"tip": "Run Copy graph summary as Markdown to paste cluster counts, orphans, and top hubs into a review note.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Link Graph is one of over 100 small plugins that I make. Thank you for using it with Bases. Bases is still new, and your setups teach me a lot.",
 	"related": [
 		{

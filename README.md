@@ -196,11 +196,11 @@ Plugin page: [bases-link-graph](https://notemods.com/plugins/bases-link-graph/).
 
 Report bugs in the issues, with your Obsidian version and a sample base if you can.
 
-## Thirty-second quickstart
+## 30-second workflow quickstart
 
-1. Open Obsidian Settings, select Community plugins, and enable Bases Link Graph.
-2. Open the Bases Link Graph settings tab to review default vault options.
-3. Run the main command from the Obsidian command palette to test it on any note.
+1. Open any `.base` file in Obsidian, click the view menu in the base toolbar, and add a "Link graph" view.
+2. Open the view options to set "Draw links from" (All links, Note body, or Properties) and turn on "Show arrows" for direction.
+3. Hover a node to inspect its relations, click to open the note, or double-click empty space to fit the graph.
 
 ## Free and Pro comparison
 
@@ -215,3 +215,7 @@ Report bugs in the issues, with your Obsidian version and a sample base if you c
 - [Start $9/mo monthly Pro (cancel anytime)](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring)
 - [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
 - [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
+
+## Need a custom Obsidian plugin for work
+
+If your team needs a custom Bases view, vault workflow, or internal integration, book [NoteMods Custom](https://notemods.com/custom/) for a $199 tweak, a $999 sprint, or a $9,999 same-day dedicated build. For full Pro access across every NoteMods plugin, [NoteMods Pro](https://notemods.com/pro/) is $9/mo monthly or $29 lifetime.

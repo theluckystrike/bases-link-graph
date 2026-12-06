@@ -9,6 +9,9 @@ import {
 	PRO_SPONSOR_CHECKOUT_URL,
 	PRO_VALUE_CTA_TEXT,
 	PRO_VALUE_HEADLINE,
+	PRO_VALUE_LIFETIME_ARIA_LABEL,
+	PRO_VALUE_MONTHLY_ARIA_LABEL,
+	PRO_VALUE_MONTHLY_CTA_TEXT,
 	proValueCardSettingItem,
 	proValueCardUrl,
 	renderProValueCard,
@@ -17,16 +20,23 @@ import { PRO_VALUE_FEATURES } from '../src/settings';
 
 describe('pro-value-card', () => {
 	it('keeps pricing constants, checkout URLs, and 278+ catalog headline intact', () => {
-		expect(PRO_VALUE_HEADLINE).toBe('One $29 payment unlocks lifetime Pro across 278+ NoteMods plugins');
-		expect(PRO_VALUE_CTA_TEXT).toBe('Unlock lifetime Pro ($29 once)');
+		expect(PRO_VALUE_HEADLINE).toBe(
+			'One $29 lifetime payment or $9/mo monthly unlocks Pro across 278+ NoteMods plugins',
+		);
+		expect(PRO_VALUE_CTA_TEXT).toBe('Unlock $29 lifetime Pro');
+		expect(PRO_VALUE_MONTHLY_CTA_TEXT).toBe('Start $9/mo monthly Pro');
 		expect(PRO_BRAT_CTA_TEXT).toBe('Install 141+ Bases and MCP plugins via BRAT');
-		expect(PRO_SPONSOR_CHECKOUT_URL).toBe('https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565');
-		expect(PRO_MONTHLY_CHECKOUT_URL).toBe('https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring');
+		expect(PRO_SPONSOR_CHECKOUT_URL).toBe(
+			'https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690565&frequency=one-time',
+		);
+		expect(PRO_MONTHLY_CHECKOUT_URL).toBe(
+			'https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring',
+		);
 		expect(PRO_GO_BASE_URL).toBe('https://notemods.com/pro/go');
 		expect(PRO_VALUE_FEATURES).toHaveLength(3);
 	});
 
-	it('renders the primary $29 lifetime CTA, proFeatures list, /pro/go compare link, and activation note', () => {
+	it('renders both $29 lifetime (690565) and $9/mo monthly (690564) links with aria-labels, proFeatures list, /pro/go compare link, and activation note', () => {
 		const container = document.createElement('div');
 		const card = renderProValueCard(container, {
 			pluginId: 'bases-link-graph',
@@ -38,7 +48,15 @@ describe('pro-value-card', () => {
 		expect(primary).not.toBeNull();
 		expect(primary?.getAttribute('href')).toBe(PRO_SPONSOR_CHECKOUT_URL);
 		expect(primary?.getAttribute('href')).toContain('tier_id=690565');
-		expect(primary?.textContent).toBe('Unlock lifetime Pro ($29 once)');
+		expect(primary?.textContent).toBe('Unlock $29 lifetime Pro');
+		expect(primary?.getAttribute('aria-label')).toBe(PRO_VALUE_LIFETIME_ARIA_LABEL);
+
+		const monthly = card.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta-monthly');
+		expect(monthly).not.toBeNull();
+		expect(monthly?.getAttribute('href')).toBe(PRO_MONTHLY_CHECKOUT_URL);
+		expect(monthly?.getAttribute('href')).toContain('tier_id=690564');
+		expect(monthly?.textContent).toBe('Start $9/mo monthly Pro');
+		expect(monthly?.getAttribute('aria-label')).toBe(PRO_VALUE_MONTHLY_ARIA_LABEL);
 
 		const compare = card.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta');
 		expect(compare).not.toBeNull();
@@ -58,7 +76,7 @@ describe('pro-value-card', () => {
 		expect(card.querySelector('ul.pf-pro-value-card-features')).toBeNull();
 	});
 
-	it('renders the setting item with primary CTA, proFeatures list, and activation note', () => {
+	it('renders the setting item with both $29 lifetime and $9/mo monthly CTAs and aria-labels', () => {
 		const container = document.createElement('div');
 		const setting = new Setting(container);
 		const item = proValueCardSettingItem({
@@ -71,7 +89,13 @@ describe('pro-value-card', () => {
 		}
 		const primary = setting.controlEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta-primary');
 		expect(primary?.getAttribute('href')).toBe(PRO_SPONSOR_CHECKOUT_URL);
-		expect(primary?.textContent).toBe('Unlock lifetime Pro ($29 once)');
+		expect(primary?.textContent).toBe('Unlock $29 lifetime Pro');
+		expect(primary?.getAttribute('aria-label')).toBe(PRO_VALUE_LIFETIME_ARIA_LABEL);
+
+		const monthly = setting.controlEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta-monthly');
+		expect(monthly?.getAttribute('href')).toBe(PRO_MONTHLY_CHECKOUT_URL);
+		expect(monthly?.textContent).toBe('Start $9/mo monthly Pro');
+		expect(monthly?.getAttribute('aria-label')).toBe(PRO_VALUE_MONTHLY_ARIA_LABEL);
 
 		const compare = setting.controlEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta');
 		expect(compare?.getAttribute('href')).toBe('https://notemods.com/pro/go?p=bases-link-graph&s=settings');

@@ -1,10 +1,10 @@
 {
 	"id": "bases-link-graph",
 	"name": "Bases Link Graph",
-	"version": "1.5.17",
+	"version": "1.5.18",
 	"date": "2026-12-06",
 	"changes": [
-		"Added keyboard zoom (+ and -) and arrow-key panning on the graph canvas, and clamped node hover tooltips inside the graph pane near edges."
+		"Added a direct $9/mo monthly Pro option alongside the $29 lifetime option in the settings Pro card with accessible labels."
 	],
 	"tip": "Click a heading node to open its note at that heading.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Link Graph is one of over 100 small plugins that I make. Thank you for using it with Bases. Bases is still new, and your setups teach me a lot.",
